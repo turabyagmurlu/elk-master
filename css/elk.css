@@ -309,3 +309,14 @@ body.kalem-acik #sorFab{display:none}
 .ek-kart{margin:6px 0 22px}
 .ek-kart+.ek-kart{border-top:1px dashed var(--line);padding-top:16px}
 .ek-bas{font-size:17px;margin:4px 0 8px;color:var(--ink)}
+
+/* ===== v21: iki günlük ders + mühendis kutusu ===== */
+.gun-bilgi{background:var(--acc-soft);border-radius:8px;padding:9px 12px;margin:10px 0;font-size:15px}
+.gun-ara{border:2px dashed var(--acc);border-radius:10px;padding:12px 14px;margin:22px 0}
+.gun-ara-h{font-weight:800;color:var(--acc);margin-bottom:6px}
+.gun-ara-h2{font-weight:800;margin:12px 0 4px}
+.gun-ara ul{margin:0;padding-left:20px}
+details.muh{border:1px solid var(--line);border-left:3px solid #64748b;border-radius:6px;background:#f8fafc;margin:10px 0;padding:6px 12px;font-size:14.5px}
+details.muh summary{cursor:pointer;font-weight:700;color:#475569}
+details.muh div{margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.6}
+@media print{details.muh{display:block}details.muh>div{display:block}}

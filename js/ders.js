@@ -32,7 +32,7 @@ function renderDersler(){
     const ds=nos.filter(n=>ELK_DERS[n].hafta===w); if(!ds.length) continue;
     const b=ds.filter(dersBitti).length;
     h+=`<div class="panel stage"><div class="stagehead"><h3>${w}. hafta · ${HAFTA_AD[w]||''}</h3><span class="muted">${b}/${ds.length}</span></div>
-      <ol class="modlist">${ds.map(n=>`<li onclick="go('ders',${n})"><span class="mno">D${n}</span><span class="mt">${esc(ELK_DERS[n].baslik)}</span>${dersBitti(n)?'<span class="ok">bitti</span>':(n===s?'<span class="warn">sıradaki</span>':'<span class="muted">30 dk</span>')}</li>`).join('')}</ol></div>`;
+      <ol class="modlist">${ds.map(n=>`<li onclick="go('ders',${n})"><span class="mno">D${n}</span><span class="mt">${esc(ELK_DERS[n].baslik)}</span>${dersBitti(n)?'<span class="ok">bitti</span>':(n===s?'<span class="warn">sıradaki</span>':(ELK_DERS[n].ikiGun?(gunBitti(n)?'<span class="warn">2. gün</span>':'<span class="muted">2 gün</span>'):'<span class="muted">30 dk</span>'))}</li>`).join('')}</ol></div>`;
   }
   h+=`<div class="panel center muted small">Derslerin dayandığı ayrıntılı bilgi <a class="lnk" onclick="go('modules')">Kütüphane</a>'de (45 modül). Ders sayfasındaki "Derinlemesine" bağlantıları oraya götürür.</div>`;
   app().innerHTML=h;
@@ -42,22 +42,27 @@ function renderDersler(){
 function openDers(n){
   const d=ELK_DERS[n]; if(!d) return go('dersler');
   const nos=dersNos(), i=nos.indexOf(n), pv=nos[i-1], nx=nos[i+1];
-  const fig=(svg,t)=> svg ? `<div class="figwrap"><div class="fighead">${esc(t)}</div><figure class="fig">${svg}</figure></div>` : '';
+  const fig=(svg,t,kid)=> svg ? `<div class="figwrap"${kid?` data-kid="${kid}"`:''}><div class="fighead">${esc(t)}</div><figure class="fig">${svg}</figure></div>` : '';
   let h=`<div class="crumb"><a onclick="go('dersler')">Dersler</a> › ${d.hafta}. hafta › Ders ${n}</div>
   <article class="panel ders">
-    <div class="modhead"><div class="mno big">D${n}</div><div><h2 class="h2">${esc(d.baslik)}</h2><div class="muted small">${d.hafta}. hafta · ${HAFTA_AD[d.hafta]||''} · ≈30 dk · ${i+1}/${nos.length}${dersBitti(n)?' · bitirdin ('+DB.ders[n]+')':''}</div></div></div>
+    <div class="modhead"><div class="mno big">D${n}</div><div><h2 class="h2">${esc(d.baslik)}</h2><div class="muted small">${d.hafta}. hafta · ${HAFTA_AD[d.hafta]||''} · ${d.ikiGun?'2 gün × ≈15–20 dk':'≈30 dk'} · ${i+1}/${nos.length}${dersBitti(n)?' · bitirdin ('+DB.ders[n]+')':''}</div></div></div>
     <div class="dersbody">
     <div class="hedef"><div class="kutu-h">Bu dersten sonra</div><ul>${d.hedef.map(x=>`<li>${x}</li>`).join('')}</ul></div>
     <div class="saha"><div class="kutu-h">Sahadan</div>${d.saha}</div>
     ${(d.terimler||[]).length?`<div class="terimler"><div class="kutu-h">Bu derste geçen kelimeler</div><dl>${d.terimler.map(x=>`<div><dt>${x.t}</dt><dd>${x.a}</dd></div>`).join('')}</dl></div>`:''}`;
+  const iki=!!d.ikiGun, kes=(typeof d.ikiGun==='number'?d.ikiGun:2);   /* ağır ders: iki güne bölünür, numara değişmez */
+  if(iki) h+=`<div class="gun-bilgi"><b>Bu ders iki gün:</b> 1. gün ilk ${kes} bölüm, 2. gün kalanı + örnek + yoklama. ${gunBitti(n)?`<a class="lnk" onclick="el('gun2').scrollIntoView({behavior:'smooth'})">2. güne geç ↓</a>`:''}</div>`;
   d.parcalar.forEach((p,k)=>{
+    if(iki && k===kes) h+=`<div class="gun-ara" id="gun2"><div class="gun-ara-h">1. gün burada biter</div>
+      ${gunBitti(n)?`<p class="muted small">1. günü ${DB.gun[n]} tarihinde bitirdin.</p>`:`<button class="btn sm" onclick="gunBitir(${n})">1. günü bitirdim</button>`}
+      <div class="gun-ara-h2">2. gün · önce dünü hatırla</div><ul>${d.parcalar.slice(0,kes).map(x=>`<li>${x.akilda}</li>`).join('')}</ul></div>`;
     h+=`<section class="parca"><h3 class="sechead"><span class="secno">${k+1}</span>${p.baslik}</h3>
-      <div class="ptext">${p.metin}</div>${fig(p.sema, 'Şekil '+(k+1)+' — '+p.baslik)}
+      <div class="ptext">${p.metin}</div>${p.muh?`<details class="muh"><summary>Mühendis böyle yazar</summary><div>${p.muh}</div></details>`:''}${fig(p.sema, 'Şekil '+(k+1)+' — '+p.baslik, 'p'+k)}
       <div class="akilda"><span>Akılda kalsın</span>${p.akilda}</div></section>`;
   });
   h+=`<section class="parca"><h3 class="sechead"><span class="secno">✓</span>İşlenmiş örnek: ${d.ornek.baslik}</h3>
-      <ol class="adimlar">${d.ornek.adimlar.map(a=>`<li>${a}</li>`).join('')}</ol>${fig(d.ornek.sema, 'Örnek şekli — '+d.ornek.baslik)}<div class="sonuc"><b>Sonuç:</b> ${d.ornek.sonuc}</div></section>
-    ${(d.ek||[]).length?`<section class="parca ek"><h3 class="sechead"><span class="secno">+</span>Sahadan görsel notlar</h3>${d.ek.map((e,j)=>`<div class="ek-kart"><h4 class="ek-bas">${e.baslik}</h4><div class="ptext">${e.metin}</div>${fig(e.sema,'Ek '+(j+1)+' — '+e.baslik)}<div class="akilda"><span>Akılda kalsın</span>${e.akilda}</div></div>`).join('')}</section>`:''}
+      <ol class="adimlar">${d.ornek.adimlar.map(a=>`<li>${a}</li>`).join('')}</ol>${fig(d.ornek.sema, 'Örnek şekli — '+d.ornek.baslik, 'o')}<div class="sonuc"><b>Sonuç:</b> ${d.ornek.sonuc}</div></section>
+    ${(d.ek||[]).length?`<section class="parca ek"><h3 class="sechead"><span class="secno">+</span>Sahadan görsel notlar</h3>${d.ek.map((e,j)=>`<div class="ek-kart"><h4 class="ek-bas">${e.baslik}</h4><div class="ptext">${e.metin}</div>${fig(e.sema,'Ek '+(j+1)+' — '+e.baslik,'e'+j)}<div class="akilda"><span>Akılda kalsın</span>${e.akilda}</div></div>`).join('')}</section>`:''}
     ${d.usta?`<section class="usta"><div class="usta-h">Usta gibi söyle</div>${(d.usta.soz||[]).map(x=>`<p class="usta-soz">${x}</p>`).join('')}${d.usta.deme?`<p class="usta-deme"><b>Şunu deme:</b> ${d.usta.deme}</p>`:''}</section>`:''}
     <section class="parca yokla"><h3 class="sechead"><span class="secno">?</span>Kendini yokla</h3>
       <p class="muted small">Cevabı önce kafanda kur (gerekirse kâğıda yaz), sonra aç. "Tekrar sor" dediklerin aralıklı tekrar listene girer.</p>
@@ -115,3 +120,7 @@ function seviyeBasla(){
     el('qresult').insertAdjacentHTML('beforeend', `<div class="panel2"><b>Önerilen başlangıç: ${bas}. hafta — ${HAFTA_AD[bas]}</b><table class="tbl">${Object.keys(p).map(w=>`<tr><td>${w}. hafta · ${HAFTA_AD[w]}</td><td class="${p[w]>=67?'ok':'warn'}">%${p[w]}</td></tr>`).join('')}</table><p class="muted small">Önceki haftaları atlayabilirsin; ama oradaki kavramlar sonraki derslerde kullanılıyor. Takıldığın yerde geri dönmek bir tık.</p></div><div class="row"><button class="btn" onclick="go('dersler')">Derslere git</button></div>`);
   });
 }
+
+/* iki günlük derslerde 1. gün işareti */
+function gunBitti(n){ return !!(DB.gun&&DB.gun[n]); }
+function gunBitir(n){ DB.gun=DB.gun||{}; DB.gun[n]=todayStr(); persist(); toast('1. gün tamam. Yarın 2. güne devam.'); openDers(n); }

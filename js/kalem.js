@@ -13,6 +13,7 @@ const KALEM_ARAC = {vurgu:'Vurgula', not:'Not', ciz:'Çiz', sil:'Silgi'};
 
 /* ---------- sayfa bağlama ---------- */
 function kalemBagla(sayfa, kokSecici){
+  kalemCizimTasi(sayfa);
   KALEM.sayfa = sayfa; KALEM.kok = document.querySelector(kokSecici);
   if(!KALEM.kok) return kalemGizle();
   kalemUygula();
@@ -188,7 +189,7 @@ document.addEventListener('pointercancel', ()=>{ KS=null; const o=el('kalemOnizl
 function kalemDokun(tg, x, y){
   if(!KALEM.mod || !KALEM.kok || !tg || !tg.closest || !KALEM.kok.contains(tg)) return false;
   const f=tg.closest('.figwrap');
-  if(KALEM.arac==='ciz'){ if(f){ kalemCizimAc(+f.dataset.kci); return true; } return false; }
+  if(KALEM.arac==='ciz'){ if(f){ kalemCizimAc(f.dataset.kci); return true; } return false; }
   const m=tg.closest('mark.kv');
   if(m){ kalemVurguMenu(m); return true; }
   return false;   /* tek dokunuş boyamaz: boyama yalnız sürükleyerek */
@@ -314,15 +315,16 @@ function kalemCizimYukle(){
   if(!KALEM.kok) return;
   const figs=KALEM.kok.querySelectorAll('.figwrap'); const saved=DB.cizim[KALEM.sayfa]||{};
   figs.forEach((f,i)=>{
-    if(f.dataset.kc) return; f.dataset.kc='1'; f.dataset.kci=i;
-    if(saved[i]){ const r=document.createElement('span'); r.className='kc-rozet'; r.textContent='çizim var'; f.querySelector('.fighead').appendChild(r); }
-    if(saved[i]){ const im=document.createElement('img'); im.className='kc-onizleme'; im.src=saved[i]; f.querySelector('figure').appendChild(im); }
+    const key=f.dataset.kid||String(i);
+    if(f.dataset.kc) return; f.dataset.kc='1'; f.dataset.kci=key;
+    if(saved[key]){ const r=document.createElement('span'); r.className='kc-rozet'; r.textContent='çizim var'; f.querySelector('.fighead').appendChild(r); }
+    if(saved[key]){ const im=document.createElement('img'); im.className='kc-onizleme'; im.src=saved[key]; f.querySelector('figure').appendChild(im); }
   });
 }
 let CZ=null;
 function kalemCizimAc(i){
   if(el('kalemCizDlg')) return;
-  const f=KALEM.kok.querySelectorAll('.figwrap')[i]; const svg=f.querySelector('svg'); if(!svg) return;
+  const f=KALEM.kok.querySelector('.figwrap[data-kci="'+i+'"]'); if(!f) return; const svg=f.querySelector('svg'); if(!svg) return;
   const vb=(svg.getAttribute('viewBox')||'0 0 460 220').split(/[ ,]+/).map(Number);
   const W=vb[2], H=vb[3]; const scale=Math.max(0.6, Math.min((window.innerWidth-44)/W, (window.innerHeight-190)/H, 2.5));
   const sw=Math.round(W*scale), sh=Math.round(H*scale);
@@ -330,7 +332,7 @@ function kalemCizimAc(i){
   d.innerHTML=`<div class="zoom-bar"><span>Çizim · ${esc(f.querySelector('.fighead').firstChild.textContent||'')}</span>
       <span class="kc-araclar">${['#b91c1c','#0369a1','#15803d','#1c232d'].map(c=>`<button class="kc-renk" style="background:${c}" onclick="CZ.renk='${c}';CZ.silgi=false"></button>`).join('')}
       <button class="btn ghost sm" onclick="CZ.silgi=true">Silgi</button><button class="btn ghost sm" onclick="kalemCizGeri()">Geri al</button><button class="btn ghost sm" onclick="kalemCizTemizle()">Temizle</button>
-      <button class="btn sm" onclick="kalemCizKaydet(${i})">Kaydet</button><button class="btn ghost sm" onclick="el('kalemCizDlg').remove()">Vazgeç</button></span></div>
+      <button class="btn sm" onclick="kalemCizKaydet('${i}')">Kaydet</button><button class="btn ghost sm" onclick="el('kalemCizDlg').remove()">Vazgeç</button></span></div>
     <div class="zoom-body kc-body"><div class="kc-sahne" style="width:${sw}px;height:${sh}px"><img class="kc-svgimg" src="${kalemSvgUrl(svg,W,H)}" width="${sw}" height="${sh}"><canvas id="kcCanvas" width="${sw*2}" height="${sh*2}"></canvas></div><div class="muted small" style="margin-top:6px;max-width:${sw}px">Parmak veya kalemle çiz. Kaydedince şemanın üstünde görünür; çizim şemaya oranlı saklanır, her ekranda aynı yere oturur.</div></div>`;
   document.body.appendChild(d);
   const cv=el('kcCanvas'), ctx=cv.getContext('2d'); ctx.lineCap='round'; ctx.lineJoin='round';
@@ -376,4 +378,23 @@ function renderNotDefteri(){
       ${Object.keys(DB.cizim[k]||{}).map(i=>`<img class="kc-defter" src="${DB.cizim[k][i]}">`).join('')}</div>`).join('')}
     <div class="row"><button class="btn ghost" onclick="window.print()">Yazdır</button></div></div>`;
   app().innerHTML=h;
+}
+
+/* v21: ders şemalarındaki çizimler sıra numarası yerine şemanın kimliğiyle saklanır ('p0'..'p3', 'o', 'e0').
+   v20'ye kadar sıra numarasıyla kaydedilmiş çizimler bir kez yeni anahtara taşınır.
+   O zaman şeması olmayan parçalar (v21'de eklendi) eski sıralamadan çıkarılarak hesaplanır. */
+const KALEM_ESKI_SEMASIZ = 'd2p4 d3p4 d4p4 d5p4 d6p4 d7p4 d8p4 d9p3 d10p3 d12p4 d13p4 d14p4 d15p4 d16p4 d18p3 d19p4 d20p1 d22p4 d24p2 d27p3 d28p4 d30p4 d31p1 d32p4 d33p4 d34p4 d35p4 d36p4 d37p4 d38p4 d40p4'.split(' ');
+function kalemCizimTasi(sayfa){
+  try{
+    if(!/^d\d+$/.test(sayfa)) return;
+    const c=DB.cizim[sayfa]; if(!c) return;
+    const eski=Object.keys(c).filter(k=>/^\d+$/.test(k)); if(!eski.length) return;
+    const n=+sayfa.slice(1), d=(typeof ELK_DERS!=='undefined')&&ELK_DERS[n]; if(!d) return;
+    const sira=[];
+    d.parcalar.forEach((p,k)=>{ if(p.sema && !KALEM_ESKI_SEMASIZ.includes(sayfa+'p'+(k+1))) sira.push('p'+k); });
+    if(d.ornek&&d.ornek.sema) sira.push('o');
+    (d.ek||[]).forEach((e,j)=>{ if(e.sema) sira.push('e'+j); });
+    eski.forEach(k=>{ const yeni=sira[+k]; if(yeni && !c[yeni]) c[yeni]=c[k]; delete c[k]; });
+    persist();
+  }catch(e){}
 }

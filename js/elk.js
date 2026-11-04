@@ -318,8 +318,8 @@ function filterGlossary(){
 
 /* ===================== VERİ / AYARLAR ===================== */
 function exportData(){ try{ const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='elkmaster-yedek-'+todayStr()+'.json'; document.body.appendChild(a); a.click(); a.remove(); toast('Yedek indirildi'); }catch(e){ toast('Yedek alınamadı'); } }
-function importData(input){ const f=input.files&&input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(r.result); DB=Object.assign({scores:{},notes:{},srs:{},exams:[],myk:[],ders:{},seviye:null,vurgu:{},cizim:{}},o); persist(); toast('Yedek geri yüklendi'); go('dersler'); }catch(e){ toast('Geçersiz dosya'); } }; r.readAsText(f); }
-function resetData(){ if(!confirm('Tüm ilerleme kalıcı olarak silinecek. Emin misin?')) return; DB={scores:{},notes:{},srs:{},exams:[],myk:[],ders:{},seviye:null,vurgu:{},cizim:{}}; persist(); toast('İlerleme sıfırlandı'); go('dersler'); }
+function importData(input){ const f=input.files&&input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(r.result); DB=Object.assign({scores:{},notes:{},srs:{},exams:[],myk:[],ders:{},seviye:null,vurgu:{},cizim:{},gun:{}},o); persist(); toast('Yedek geri yüklendi'); go('dersler'); }catch(e){ toast('Geçersiz dosya'); } }; r.readAsText(f); }
+function resetData(){ if(!confirm('Tüm ilerleme kalıcı olarak silinecek. Emin misin?')) return; DB={scores:{},notes:{},srs:{},exams:[],myk:[],ders:{},seviye:null,vurgu:{},cizim:{},gun:{}}; persist(); toast('İlerleme sıfırlandı'); go('dersler'); }
 function renderSettings(){
   app().innerHTML=`<div class="panel"><h2 class="h2">Veri</h2>
     <p class="muted">İlerleme, vurgular ve çizimler bu cihazda saklanır. Başka cihaza taşımak için yedek al.</p>
