@@ -62,7 +62,7 @@ function dueReviews(){ const t=todayStr(); return Object.keys(DB.srs).filter(q =
 function go(view, arg){
   if(typeof kalemGizle==='function') kalemGizle();
   const v = ({kapak:'dersler', onsoz:'dersler', home:'dersler', program:'dersler'})[view] || view;
-  document.querySelectorAll('#nav [data-v]').forEach(b => b.classList.toggle('active', b.dataset.v===v || (v==='module' && b.dataset.v==='modules') || (v==='ders' && b.dataset.v==='dersler') || (v==='myk' && b.dataset.v==='exam')));
+  document.querySelectorAll('#nav [data-v]').forEach(b => b.classList.toggle('active', b.dataset.v===v || (v==='module' && b.dataset.v==='modules') || (v==='ders' && b.dataset.v==='dersler') || (v==='myk' && b.dataset.v==='exam') || (v==='olcum' && b.dataset.v==='olcumler')));
   window.scrollTo(0,0);
   if(v==='dersler') renderDersler();
   else if(v==='ders') openDers(+arg);
@@ -74,14 +74,17 @@ function go(view, arg){
   else if(v==='glossary') renderGlossary();
   else if(v==='settings') renderSettings();
   else if(v==='notlar') renderNotDefteri();
+  else if(v==='olcumler') renderOlcumler();
+  else if(v==='olcum') openOlcum(+arg);
   else renderDersler();
-  try{ history.replaceState(null,'', v==='module' ? '#m'+arg : v==='ders' ? '#d'+arg : '#'+v); }catch(e){}
+  try{ history.replaceState(null,'', v==='module' ? '#m'+arg : v==='ders' ? '#d'+arg : v==='olcum' ? '#o'+arg : '#'+v); }catch(e){}
 }
 function routeFromHash(){
   const h=(location.hash||'').slice(1);
   if(/^m\d+$/.test(h) && modById(+h.slice(1))) return go('module', +h.slice(1));
   if(/^d\d+$/.test(h) && ELK_DERS[+h.slice(1)]) return go('ders', +h.slice(1));
-  if(['dersler','modules','exam','myk','review','glossary','settings','notlar'].indexOf(h)>=0) return go(h);
+  if(/^o\d+$/.test(h) && typeof ELK_OLCUM!=='undefined' && ELK_OLCUM[+h.slice(1)]) return go('olcum', +h.slice(1));
+  if(['olcumler','dersler','modules','exam','myk','review','glossary','settings','notlar'].indexOf(h)>=0) return go(h);
   go('dersler');
 }
 
@@ -318,8 +321,8 @@ function filterGlossary(){
 
 /* ===================== VERİ / AYARLAR ===================== */
 function exportData(){ try{ const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='elkmaster-yedek-'+todayStr()+'.json'; document.body.appendChild(a); a.click(); a.remove(); toast('Yedek indirildi'); }catch(e){ toast('Yedek alınamadı'); } }
-function importData(input){ const f=input.files&&input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(r.result); DB=Object.assign({scores:{},notes:{},srs:{},exams:[],myk:[],ders:{},seviye:null,vurgu:{},cizim:{},gun:{}},o); persist(); toast('Yedek geri yüklendi'); go('dersler'); }catch(e){ toast('Geçersiz dosya'); } }; r.readAsText(f); }
-function resetData(){ if(!confirm('Tüm ilerleme kalıcı olarak silinecek. Emin misin?')) return; DB={scores:{},notes:{},srs:{},exams:[],myk:[],ders:{},seviye:null,vurgu:{},cizim:{},gun:{}}; persist(); toast('İlerleme sıfırlandı'); go('dersler'); }
+function importData(input){ const f=input.files&&input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(r.result); DB=Object.assign({scores:{},notes:{},srs:{},exams:[],myk:[],ders:{},seviye:null,vurgu:{},cizim:{},gun:{},olcum:{}},o); persist(); toast('Yedek geri yüklendi'); go('dersler'); }catch(e){ toast('Geçersiz dosya'); } }; r.readAsText(f); }
+function resetData(){ if(!confirm('Tüm ilerleme kalıcı olarak silinecek. Emin misin?')) return; DB={scores:{},notes:{},srs:{},exams:[],myk:[],ders:{},seviye:null,vurgu:{},cizim:{},gun:{},olcum:{}}; persist(); toast('İlerleme sıfırlandı'); go('dersler'); }
 function renderSettings(){
   app().innerHTML=`<div class="panel"><h2 class="h2">Veri</h2>
     <p class="muted">İlerleme, vurgular ve çizimler bu cihazda saklanır. Başka cihaza taşımak için yedek al.</p>

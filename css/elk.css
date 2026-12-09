@@ -320,3 +320,12 @@ details.muh{border:1px solid var(--line);border-left:3px solid #64748b;border-ra
 details.muh summary{cursor:pointer;font-weight:700;color:#475569}
 details.muh div{margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.6}
 @media print{details.muh{display:block}details.muh>div{display:block}}
+
+/* ===== v22: ölçüm rehberleri ===== */
+.olc-guv{border-left:4px solid var(--bad);background:#fef2f2;border-radius:0 var(--radius) var(--radius) 0;padding:12px 16px;margin:0 0 10px}
+.olc-guv ul{margin:4px 0 0;padding-left:20px}
+.olc-adim .figwrap{margin:8px 0 10px}
+.olcbody .tbl td,.olcbody .tbl th{padding:8px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.olcbody .tbl th{background:var(--panel2)}
+.h3{font-size:18px;margin:0 0 4px}
+@media print{.olc-adim{break-inside:avoid}}

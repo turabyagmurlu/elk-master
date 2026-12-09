@@ -1,0 +1,195 @@
+/* ELK MASTER — ölçüm rehberleri verisi. Şemalar js/olcum.js içindeki olcSahne() ile çizilir.
+   Değerler örnek değerlerdir; karar her zaman "üçü birbirine eşit mi / etiketle uyuşuyor mu" karşılaştırmasıyla verilir. */
+var ELK_OLCUM = {
+
+1: { grup:'Motor', baslik:'Multimetreyle motor sargısı ölçmek', alet:'Multimetre · Ω kademesi', sure:10, ders:[31,32,14],
+  ne:'Motor dönmüyor, homurdanıyor, termik ya da sigorta attırıyor. Sargı kopuk mu, sargılar birbirine değmiş mi, ilk bakışta bunu söyler. Kesin yalıtım kararı için ardından megger gerekir (Ö2).',
+  guvenlik:['Enerjiyi kes, kilitle, klemenste gerilim olmadığını ölç (Ders 12).','Motor kablolarını ve <b>köprüleri sök</b>. Sökmeden önce fotoğraf çek; köprüler takılıyken okuduğun değerler yanıltır.','Önce iki probu birbirine değdir: ekrandaki küçük değer (ör. 0,3 Ω) prob kablolarının direncidir, ölçümden düşersin.'],
+  adimlar:[
+   {b:'Birinci sargı: U1 – U2', s:{ust:'Bir sargının iki ucu', ust2:'kademe Ω · köprüler sökülü', kademe:'Ω', ekran:'2,4 Ω', cihaz:'klemens', k:'U1', s:'U2', o:{kopru:'yok',sargi:1}, alt:'Küçük ve sabit bir değer: sargı sağlam', ton:'ok'},
+    m:'Kırmızı probu U1\'e, siyahı U2\'ye koy. U1 ile U2 aynı sargının iki ucudur; gerçek kutuda çapraz dururlar (Ders 31). Küçük ve sabit bir direnç okursun. Değerin kendisi motora göre değişir: küçük motorda onlarca ohm, 7,5 kW motorda 1–2 ohm, büyük motorda 1 ohm\'un altı. Değeri bir kenara yaz.'},
+   {b:'Öbür iki sargı: V1 – V2 ve W1 – W2', s:{ust:'Üç sargı birbirine eşit olmalı', ust2:'U: 2,4 Ω · V: 2,4 Ω · W: 2,5 Ω', kademe:'Ω', ekran:'2,4 Ω', cihaz:'klemens', k:'V1', s:'V2', o:{kopru:'yok',sargi:1}, alt:'Üç değer birbirine yakınsa sargılar dengeli', ton:'ok'},
+    m:'Aynı ölçümü V1–V2 ve W1–W2 için tekrarla. <b>Asıl bakacağın şey üç değerin birbirine eşit olmasıdır.</b> Aralarında yaklaşık yüzde 5\'ten fazla fark varsa o sargıda sarımlar arası kısa devre ya da gevşek bağlantı olabilir. Çok büyük motorlarda multimetre bu kadar küçük direnci ayıramaz; orada karar megger ve pens ölçümüyle verilir.'},
+   {b:'Bir sargı OL gösteriyor', s:{ust:'Kopuk sargı', ust2:'aynı sargının iki ucunda sonsuz direnç', kademe:'Ω', ekran:'OL', cihaz:'klemens', k:'W1', s:'W2', o:{kopru:'yok',sargi:1}, alt:'OL = devre açık: W sargısı kopuk, motor sarıma gider', ton:'kotu'},
+    m:'Aynı sargının iki ucunda <b>OL</b> (sonsuz direnç) görürsen o sargı kopmuştur ya da klemense gelen ucu yanmıştır. Önce klemens somununu ve pabucu kontrol et; sorun oradaysa ucuz kurtulursun. Sargının içindeyse motor sarıma gider.'},
+   {b:'İki ayrı sargı arası: U1 – V1', s:{ust:'Farklı sargılar birbirine değmemeli', ust2:'köprüler sökülüyken', kademe:'Ω', ekran:'OL', cihaz:'klemens', k:'U1', s:'V1', o:{kopru:'yok',sargi:1}, alt:'OL = doğru: sargılar birbirinden ayrı', ton:'ok'},
+    m:'Köprüler sökülüyken iki farklı sargının uçları arasında (U1–V1, V1–W1, U1–W1) <b>OL</b> okumalısın. Burada bir direnç değeri görürsen sargılar birbirine değiyor demektir: fazlar arası kısa devre. Köprüler takılıyken bu ölçüm anlamsızdır, çünkü köprü zaten sargıları birleştirir.'},
+   {b:'Sargı ile gövde arası', s:{ust:'Sargı gövdeye değmemeli', ust2:'bu yalnız kaba kontrol; kesin karar megger', kademe:'Ω', ekran:'OL', cihaz:'klemens', k:'U1', s:'gövde', o:{kopru:'yok'}, alt:'OL iyi işaret, ama motoru aklamaz: megger şart', ton:'uyari'},
+    m:'Bir probu sargı ucuna, öbürünü boyasız gövdeye ya da PE vidasına koy. OL görmelisin. <b>Dikkat:</b> multimetre birkaç voltla ölçer; nemli ya da yaşlanmış yalıtımı göremez. Multimetrede OL çıkan motor, megger 500 V bastığında kaçak gösterebilir. Bu yüzden bu adım yalnız kaba kontroldür (Ö2).'}
+  ],
+  tablo:[['Üç sargıda eşit, küçük değer','Sargılar sağlam ve dengeli','Megger ölçümüne geç (Ö2)'],['Bir sargı diğerlerinden belirgin farklı','Sarımlar arası kısa devre ya da gevşek bağlantı','Klemensi kontrol et; düzelmezse motor sarıma'],['Bir sargıda OL','Sargı ya da ucu kopuk','Pabuç ve somuna bak; içerideyse sarım'],['İki ayrı sargı arasında direnç var','Sargılar birbirine değiyor','Motoru çalıştırma, sarım'],['Sargı–gövde arası direnç var','Gövdeye kaçak','Motoru çalıştırma; megger ile doğrula']],
+  hata:['<b>Köprüleri sökmeden ölçmek.</b> Yıldız köprüsü takılıyken U1–V1 arası iki sargının toplamını okursun; "sargılar birbirine değiyor" sanırsın.','<b>Multimetrede OL gördüm, yalıtım sağlam demek.</b> Multimetre yalıtımı zorlamaz; kesin karar megger ölçümüdür.','<b>Tek değere bakıp karar vermek.</b> "2 ohm az mı çok mu" sorusunun cevabı yok; üç sargıyı birbiriyle kıyaslarsın.'],
+  usta:'Köprüleri söktüm, üç sargı da 2,4 ohm civarı ve eşit. Sargılar arası ve gövdeye karşı multimetrede açık devre. Megger ile de ölçüp öyle enerji vereceğim.' },
+
+2: { grup:'Motor', baslik:'Megger ile motor yalıtımı ölçmek', alet:'Yalıtım ölçer (megger) · 500 V', sure:10, ders:[14,31,35],
+  ne:'Motor uzun süre durmuş, su ya da nem almış, kaçak akım rölesini attırıyor ya da bakımdan dönmüş. Enerji vermeden önce sargı yalıtımının sağlam olup olmadığını söyler.',
+  guvenlik:['Enerjiyi kes, kilitle, gerilim yokluğunu ölç (Ders 12).','Motor kablosunu sürücüden (frekans konvertörü, yumuşak yol verici) <b>ayır</b>. Megger gerilimi elektronik kartı bozar.','Ölçüm sırasında uçlarda 500 V vardır: kimse motora ve kablo ucuna dokunmasın.','Ölçüm bitince sargıyı <b>boşalt</b>: megger kendisi boşaltmıyorsa sargı ucunu gövdeye birkaç saniye değdir.'],
+  adimlar:[
+   {b:'Sargı ile gövde arası', s:{alet:'megger', ust:'Sargı – gövde', ust2:'400 V motorda test gerilimi 500 V', kademe:'500 V', ekran:'250 MΩ', cihaz:'klemens', k:'U1', s:'gövde', o:{kopru:'yildiz'}, alt:'Onlarca–yüzlerce MΩ: yalıtım sağlam', ton:'ok'},
+    m:'Bir ucu sargıya, öbürünü boyasız gövdeye ya da PE vidasına bağla. Köprüler takılıysa tek ölçüm üç sargıyı birden görür. Test düğmesine bas, <b>bir dakika bekle</b>, sonra oku; değer ilk saniyelerde tırmanır (Ders 14). Sağlam, kuru bir motorda onlarca ya da yüzlerce megaohm görürsün.'},
+   {b:'Düşük değer: nem ya da hasar', s:{alet:'megger', ust:'Sınırın altında', ust2:'kabul sınırı: en az 1 MΩ', kademe:'500 V', ekran:'0,4 MΩ', cihaz:'klemens', k:'U1', s:'gövde', o:{kopru:'yildiz'}, alt:'1 MΩ altı: enerji verme', ton:'kotu'},
+    m:'<b>1 megaohm\'un altındaki motora enerji verilmez.</b> Sebep çoğu zaman nemdir: klemens kutusuna su girmiş, motor ıslak yerde beklemiştir. Önce klemens kutusunu temizle ve kurut, sonra köprüleri söküp sargıları tek tek ölç; düşüklük kabloda mı motorda mı, onu da ayır. Motor kurutulduktan sonra değer yükselmiyorsa sarım gerekir.'},
+   {b:'Sargılar arası', s:{alet:'megger', ust:'Sargı – sargı', ust2:'köprüler sökülü', kademe:'500 V', ekran:'300 MΩ', cihaz:'klemens', k:'U1', s:'V1', o:{kopru:'yok',sargi:1}, alt:'Sargılar arası da yüksek olmalı', ton:'ok'},
+    m:'Köprüleri sök. U1–V1, V1–W1 ve U1–W1 arasını ölç. Üçünde de yüksek değer görmelisin. Düşük çıkan çift, birbirine yaklaşmış iki sargıyı gösterir. Köprüler takılıyken bu ölçüm yapılamaz; megger sıfır gösterir, çünkü köprü sargıları zaten birleştirir.'},
+   {b:'Arada kalan değer', s:{alet:'megger', ust:'Sınırın üstünde ama düşük', ust2:'geçen ölçümle kıyasla', kademe:'500 V', ekran:'3 MΩ', cihaz:'klemens', k:'U1', s:'gövde', o:{kopru:'yildiz'}, alt:'Sınırı geçiyor ama izlenmeli: neme bak, kaydet', ton:'uyari'},
+    m:'1 megaohm\'un üstünde ama birkaç megaohm\'da kalan değer "geçer" ama iyi değildir. Motoru çalıştırabilirsin, fakat değeri tarihle birlikte kaydet. <b>Asıl bilgi eğilimdedir:</b> geçen yıl 200 olan motor bu yıl 3 megaohm okuyorsa yalıtım bozuluyor demektir. Islak ortamdaki motorda ölçümü kuru havada tekrar et.'}
+  ],
+  tablo:[['Onlarca MΩ ve üstü','Yalıtım sağlam','Enerji verebilirsin; değeri kaydet'],['1–10 MΩ arası','Geçer ama zayıf; nem olabilir','Kurut, tekrar ölç, kayıt altında izle'],['1 MΩ altı','Yalıtım yetersiz','Enerji verme; kurut ya da sarım'],['0 MΩ','Gövdeye ya da sargılar arası kısa devre','Kabloyu ayırıp motoru tek ölç; arıza hangisinde, onu bul']],
+  hata:['<b>Sürücüyü ayırmadan megger basmak.</b> Frekans konvertörünün çıkış katı yanar.','<b>Hemen okumak.</b> Değer ilk saniyelerde düşük görünür; bir dakika bekle.','<b>Ölçümden sonra boşaltmamak.</b> Sargı ve uzun kablo yük tutar; dokunan çarpılır.','<b>Kablo ile motoru birlikte ölçüp motoru suçlamak.</b> Düşük değer çıktıysa kabloyu klemensten ayır, ikisini ayrı ayrı ölç.'],
+  usta:'Motoru kablodan ayırıp 500 voltla ölçtüm: gövdeye karşı 250 megaohm, sargılar arası da yüksek. Yalıtım sağlam, enerji verebiliriz.' },
+
+3: { grup:'Motor', baslik:'Pensle motor akımı ölçmek', alet:'Pens ampermetre · A~', sure:8, ders:[13,32,10],
+  ne:'Termik atıyor, motor ısınıyor ya da yükün normal olup olmadığını merak ediyorsun. Motor çalışırken, hiçbir bağlantıyı sökmeden akımı söyler.',
+  guvenlik:['Bu ölçüm <b>enerjili</b> yapılır: pano kapağı açıkken çıplak uçlara dokunma, yalıtkan eldiven ve gözlük kullan.','Pensin gerilim sınıfı panoya uygun olsun (CAT III). Çeneyi tam kapat.','Sürücülü (frekans konvertörlü) motorda True RMS pens kullan (Ders 13).'],
+  adimlar:[
+   {b:'Çeneyi tek iletkene tak', s:{alet:'pens', ust:'Tek faz iletkeni', ust2:'motor çalışırken, yük altında', kademe:'A~', ekran:'14,2 A', cihaz:'hat', k:'L1', o:{}, alt:'Çene yalnız bir iletkeni kavrar', ton:'ok'},
+    m:'Çeneyi kontaktör ya da termik çıkışındaki <b>tek bir faz iletkenine</b> tak. Motor yük altında çalışıyor olmalı; boşta ölçülen akım sana yükü söylemez. Ekrandaki değeri yaz.'},
+   {b:'Üç fazı sırayla ölç', s:{alet:'pens', ust:'Üç faz birbirine yakın olmalı', ust2:'etiket akımı: 15,0 A', kademe:'A~', ekran:'14,0 A', cihaz:'hat', k:'L2', o:{deger:['14,2 A','14,0 A','14,3 A']}, alt:'Üçü eşit ve etiketin altında: motor ve yük normal', ton:'ok'},
+    m:'Aynı ölçümü L2 ve L3 için yap. İki şeye bakarsın: <b>üç değer birbirine yakın mı</b> ve <b>etiketteki akımın altında mı</b> (Ders 31: 400 V yazan gerilimin akımı senindir). Üçü eşit ve etiketin altındaysa motor da yük de normaldir.'},
+   {b:'Bir faz sıfır ya da çok farklı', s:{alet:'pens', ust:'Faz kaybı', ust2:'etiket akımı: 15,0 A', kademe:'A~', ekran:'0,0 A', cihaz:'hat', k:'L3', o:{deger:['24 A','24 A','0 A']}, alt:'Motoru hemen durdur: iki fazda çalışıyor', ton:'kotu'},
+    m:'Bir fazda sıfır, öbür ikisinde etiketin çok üstünde akım görüyorsan motor iki fazda çalışıyordur. <b>Hemen durdur;</b> sargı dakikalar içinde yanar. Sonra motor dururken sigortalara ve kontaktör girişindeki üç faz gerilimine bak (Ders 32).'},
+   {b:'Kablonun tamamını kavrarsan', s:{alet:'pens', ust:'Yanlış ölçüm', ust2:'üç faz aynı çenenin içinde', kademe:'A~', ekran:'0,0 A', cihaz:'hat', k:'tum', o:{tum:1}, alt:'Sıfır okursun: akımlar birbirini götürür', ton:'kotu'},
+    m:'Çeneyi çok damarlı kablonun tamamına takarsan <b>sıfıra yakın</b> okursun. Üç fazın akımı her an birbirini götürür (Ders 7). Bu "akım yok" demek değildir. Damarları ayrı ayrı kavrayabileceğin bir yerde ölç: kontaktör ya da termik çıkışı.'}
+  ],
+  tablo:[['Üçü eşit, etiketin altında','Motor ve yük normal','Termik atıyorsa ayarını kontrol et'],['Üçü eşit, etiketin üstünde','Motor fazla yüklü ya da gerilim düşük','Mekaniğe bak: yatak, kayış, filtre; gerilimi ölç'],['Biri belirgin farklı','Dengesizlik: gevşek klemens, yanık kontak','Bağlantıları ve kontaktör kontaklarını kontrol et'],['Biri sıfır, ikisi yüksek','Faz kaybı','Hemen durdur; sigorta ve gerilimi kontrol et']],
+  hata:['<b>Kablonun tamamını kavramak.</b> Sıfır okursun; tek iletken ölçülür.','<b>Boşta ölçüp "akım normal" demek.</b> Karar yük altındaki akımla verilir.','<b>Çeneyi yarım kapatmak.</b> Aralık kalırsa düşük okursun.'],
+  usta:'Üç fazı yük altında ölçtüm: 14,2 – 14,0 – 14,3 amper. Dengeli ve etiketteki 15 amperin altında; motor sağlam, yük normal.' },
+
+4: { grup:'Kumanda elemanları', baslik:'Kontaktör: bobin ve kontakları ölçmek', alet:'Multimetre · Ω, sonra V~', sure:10, ders:[32,34],
+  ne:'START\'a basıyorsun, kontaktör çekmiyor; ya da çekiyor ama motor çalışmıyor, bir faz gitmiyor. Arıza bobinde mi, kontakta mı, kumandada mı, bunu ayırır.',
+  guvenlik:['Ω ölçümleri için enerjiyi kes, kilitle, gerilim yokluğunu ölç. Kumanda gerilimi ayrı sigortadan geliyorsa onu da kes.','Bobin uçlarından birini sök; paralel bağlı başka bir eleman ölçümü yanıltmasın.','Son adım enerjili ölçümdür: yalnız V~ kademesinde, parmak korumalı problarla.'],
+  adimlar:[
+   {b:'Bobin: A1 – A2', s:{ust:'Bobinin direnci', ust2:'enerji kesik · bir ucu sökülü', kademe:'Ω', ekran:'620 Ω', cihaz:'kontaktor', k:'A1', s:'A2', o:{}, alt:'Belirli bir direnç var: bobin sağlam', ton:'ok'},
+    m:'Probları A1 ve A2\'ye koy. Sağlam bobin belirli bir direnç gösterir. Değer bobin gerilimine ve kontaktörün boyuna göre değişir: 230 V bobinde yüzlerce ohm ile birkaç bin ohm arası, 24 V bobinde çok daha düşük. <b>OL</b> görürsen bobin kopuktur; <b>sıfıra yakın</b> görürsen bobin kısa devredir, kumanda sigortasını attırır.'},
+   {b:'Güç kontağı boşta: 1 – 2', s:{ust:'Kontaktör çekmemişken', ust2:'ana kontaklar açık olmalı', kademe:'Ω', ekran:'OL', cihaz:'kontaktor', k:'1', s:'2', o:{}, alt:'OL = doğru: boşta kontak açık', ton:'ok'},
+    m:'Kontaktör boştayken 1–2, 3–4 ve 5–6 arasında <b>OL</b> okumalısın. Boşta sıfır görüyorsan kontak <b>yapışmıştır</b> (kaynak olmuş): STOP\'a bassan da motor durmaz. Bu kontaktör hemen değişir.'},
+   {b:'Güç kontağı basılıyken: 1 – 2', s:{ust:'Pime elle basınca', ust2:'ana kontaklar kapanmalı', kademe:'Ω', ekran:'0,1 Ω', cihaz:'kontaktor', k:'1', s:'2', o:{bas:1}, alt:'Sıfıra yakın: kontak iyi kapanıyor', ton:'ok'},
+    m:'Kontaktörün ön yüzündeki pime yalıtkan bir uçla bas ve tut; kontaklar elle kapanır. 1–2, 3–4 ve 5–6 arasında <b>sıfıra yakın</b> okumalısın. Birinde OL ya da birkaç ohm görüyorsan o kontak yanmış ya da kararmıştır: motor o fazı alamaz, iki fazda kalır.'},
+   {b:'Yardımcı kontaklar: 13–14 ve 21–22', s:{ust:'NO boşta açık, NC boşta kapalı', ust2:'13-14 mühürlemede kullanılır', kademe:'Ω', ekran:'OL', cihaz:'kontaktor', k:'13', s:'14', o:{}, alt:'13–14 boşta OL, basınca 0 · 21–22 tam tersi', ton:'bilgi'},
+    m:'<b>13–14 (NO):</b> boşta OL, pime basınca sıfır. Mühürleme bu kontakla yapılır; bozuksa motor yalnız START basılıyken çalışır. <b>21–22 (NC):</b> boşta sıfır, basınca OL. Kilitlemede kullanılır (Ders 34). Sayıların son hanesi yol gösterir: 3–4 ile bitenler NO, 1–2 ile bitenler NC\'dir.'},
+   {b:'Enerjili kontrol: bobine gerilim geliyor mu?', s:{ust:'START basılıyken A1 – A2', ust2:'enerjili ölçüm · kademe V~', kademe:'V~', ekran:'230 V', cihaz:'kontaktor', k:'A1', s:'A2', o:{}, alt:'Gerilim var ama çekmiyorsa: bobin arızalı', ton:'uyari'},
+    m:'Enerjiyi ver, kademeyi <b>V~</b> yap, START\'a bastır ve A1–A2 arasını ölç. İki sonuç var: <b>Gerilim var, kontaktör çekmiyor:</b> bobin arızalı ya da mekanik sıkışmış. <b>Gerilim yok:</b> kontaktör masum, arıza kumanda yolunda; STOP, termik 95–96, sigorta sırasıyla aranır (Ders 30).'}
+  ],
+  tablo:[['A1–A2: OL','Bobin kopuk','Bobini ya da kontaktörü değiştir'],['A1–A2: sıfıra yakın','Bobin kısa devre','Değiştir; kumanda sigortasını da kontrol et'],['Boşta 1–2: sıfır','Kontak yapışmış','Kontaktörü hemen değiştir'],['Basılıyken 1–2: OL ya da birkaç ohm','Kontak yanık','Kontak takımını ya da kontaktörü değiştir'],['A1–A2\'de gerilim yok','Arıza kumanda yolunda','STOP, termik, sigorta sırasıyla ölç']],
+  hata:['<b>Enerji varken Ω ölçmek.</b> Aleti yakar, seni de tehlikeye atar.','<b>Bobinin iki ucu bağlıyken ölçmek.</b> Paralel bağlı lamba ya da başka bobin yanlış değer verir.','<b>"Çekiyor, o zaman sağlam" demek.</b> Çektiği halde bir kontağı yanık olabilir; üç kontağı da ölç.'],
+  usta:'Bobin 620 ohm, sağlam. Pime basınca 5–6 arası açık devre kalıyor; L3 kontağı yanmış, motor iki fazda kalıyor. Kontaktörü değiştiriyoruz.' },
+
+5: { grup:'Kumanda elemanları', baslik:'Termik röleyi ölçmek', alet:'Multimetre · Ω', sure:6, ders:[32],
+  ne:'Kontaktör çekmiyor ve şüphe termikte; ya da termik sık atıyor ve kendisi sağlam mı, bilmek istiyorsun.',
+  guvenlik:['Enerjiyi kes, kilitle, gerilim yokluğunu ölç.','95 ve 96 uçlarından birini sök; kumanda devresinin geri kalanı ölçümü yanıltmasın.'],
+  adimlar:[
+   {b:'Normal durumda 95 – 96', s:{ust:'Kumandayı kesen kontak', ust2:'termik atmamışken', kademe:'Ω', ekran:'0,2 Ω', cihaz:'termik', k:'95', s:'96', o:{}, alt:'Sıfıra yakın: kontak kapalı, kumanda geçer', ton:'ok'},
+    m:'95–96 normalde kapalı (NC) kontaktır ve kontaktör bobinine giden yola seri bağlıdır. Termik atmamışken <b>sıfıra yakın</b> okumalısın. Burada OL görüyorsan termik ya atmıştır ya da kontağı bozuktur; kontaktörün çekmemesinin sebebi budur.'},
+   {b:'Atmışken 95 – 96', s:{ust:'TEST düğmesine basınca', ust2:'ya da termik gerçekten atmışken', kademe:'Ω', ekran:'OL', cihaz:'termik', k:'95', s:'96', o:{atik:1}, alt:'OL = doğru: atınca kumandayı kesiyor', ton:'ok'},
+    m:'TEST düğmesine bas; termik atmış gibi davranır. 95–96 <b>OL</b> olmalı. Hâlâ sıfır okuyorsan termik atsa bile motoru durduramaz: bu termik değişir. Sonra RESET\'e bas, değer yeniden sıfıra dönmeli.'},
+   {b:'Arıza lambası kontağı: 97 – 98', s:{ust:'İhbar kontağı', ust2:'95–96\'nın tersi çalışır', kademe:'Ω', ekran:'OL', cihaz:'termik', k:'97', s:'98', o:{}, alt:'Normalde OL, atınca sıfır: arıza lambasını yakar', ton:'bilgi'},
+    m:'97–98 normalde açık (NO) kontaktır. Normalde <b>OL</b>, termik atınca <b>sıfır</b> olur. Panodaki kırmızı "termik attı" lambası bu kontak üzerinden yanar.'},
+   {b:'Güç yolu: 1 – 2, 3 – 4, 5 – 6', s:{ust:'Motor akımının geçtiği yol', ust2:'üç yol da geçirmeli', kademe:'Ω', ekran:'0,1 Ω', cihaz:'termik', k:'1', s:'2', o:{}, alt:'Üç yol da sıfıra yakın olmalı', ton:'ok'},
+    m:'Motor akımı termiğin içinden üç ayrı yoldan geçer. 1–2, 3–4 ve 5–6 arasında <b>sıfıra yakın</b> okumalısın. Birinde OL varsa o yol kopmuştur: motor o fazı alamaz. Kısa devre geçirmiş termiklerde görülür.'}
+  ],
+  tablo:[['95–96 sıfır, TEST\'te OL','Termik sağlam çalışıyor','Sorun termikte değil; akımı ölç (Ö3)'],['95–96 normalde OL','Termik atmış ya da kontak bozuk','RESET\'e bas; düzelmezse değiştir'],['TEST\'te 95–96 hâlâ sıfır','Atınca kumandayı kesemiyor','Termiği değiştir'],['Bir güç yolu OL','İç yol kopuk','Termiği değiştir']],
+  hata:['<b>Termik atıyor diye ayarı büyütmek.</b> Önce pensle üç faz akımını ölç (Ö3); termik çoğu zaman işini yapıyordur.','<b>Reset\'i otomatik (A) konumda bırakmak.</b> Motor soğuyunca makine habersiz çalışır.'],
+  usta:'Termiğin 95–96 kontağı normalde kapalı, test düğmesinde açıyor; üç güç yolu da geçiriyor. Termik sağlam, atma sebebini akımda arayacağız.' },
+
+6: { grup:'Kumanda elemanları', baslik:'Start ve stop butonunu ölçmek', alet:'Multimetre · Ω ya da süreklilik', sure:5, ders:[32,30],
+  ne:'Kumanda çalışmıyor ve kontaktör ile termik sağlam çıktı. Sıra butonlarda: START kapatıyor mu, STOP açıyor mu?',
+  guvenlik:['Enerjiyi kes, kilitle, gerilim yokluğunu ölç.','Buton kablolarından birini sök ya da butonu yerinden çıkar; devrenin geri kalanı ölçüme karışmasın.'],
+  adimlar:[
+   {b:'START boşta: 13 – 14', s:{ust:'START normalde açık (NO)', ust2:'elin butonda değilken', kademe:'Ω', ekran:'OL', cihaz:'buton', k:'13', s:'14', o:{}, alt:'OL = doğru: basılmadıkça devre açık', ton:'ok'},
+    m:'START butonu normalde açıktır. Boşta <b>OL</b> okumalısın. Boşta sıfır görüyorsan buton yapışmıştır: enerji gelir gelmez makine kendiliğinden çalışır.'},
+   {b:'START basılı: 13 – 14', s:{ust:'Basınca kapanmalı', ust2:'butonu basılı tut', kademe:'Ω', ekran:'0,2 Ω', cihaz:'buton', k:'13', s:'14', o:{bas:'start'}, alt:'Sıfıra yakın: START sağlam', ton:'ok'},
+    m:'Butona bas ve tut. <b>Sıfıra yakın</b> okumalısın. Hâlâ OL ise kontak bloğu bozuk ya da yerinden çıkmış. Değer oynuyor, bir var bir yok ise kontak oksitlenmiş; makine "bazen çalışıyor" şikâyetinin sebebi budur.'},
+   {b:'STOP boşta: 11 – 12', s:{ust:'STOP normalde kapalı (NC)', ust2:'elin butonda değilken', kademe:'Ω', ekran:'0,2 Ω', cihaz:'buton', k:'11', s:'12', o:{}, alt:'Sıfıra yakın: kumanda STOP üzerinden geçer', ton:'ok'},
+    m:'STOP normalde kapalıdır ve kumanda yoluna seri bağlıdır. Boşta <b>sıfıra yakın</b> okumalısın. Boşta OL ise kumanda yolu burada kesiktir; kontaktör hiç çekmez.'},
+   {b:'STOP basılı: 11 – 12', s:{ust:'Basınca açmalı', ust2:'butonu basılı tut', kademe:'Ω', ekran:'OL', cihaz:'buton', k:'11', s:'12', o:{bas:'stop'}, alt:'OL = doğru: STOP devreyi kesiyor', ton:'ok'},
+    m:'STOP\'a bas ve tut. <b>OL</b> olmalı. Hâlâ sıfırsa STOP makineyi durduramaz: bu doğrudan iş güvenliği arızasıdır, buton değişmeden makine çalıştırılmaz. Acil stop butonu da aynı şekilde ölçülür.'}
+  ],
+  tablo:[['START: boşta OL, basınca sıfır','START sağlam','—'],['START boşta sıfır','Buton yapışmış','Değiştir; makine kendiliğinden kalkar'],['STOP: boşta sıfır, basınca OL','STOP sağlam','—'],['STOP basınca hâlâ sıfır','Durduramıyor','Makineyi çalıştırma, butonu değiştir']],
+  hata:['<b>Uç numarasına bakmadan ölçmek.</b> 3–4 ile biten uçlar NO, 1–2 ile bitenler NC\'dir; aynı butonda ikisi birden olabilir.','<b>STOP\'u NO kontakla bağlamak.</b> Kablosu koparsa kimse fark etmez, basınca da durmaz (Ders 32).'],
+  usta:'START boşta açık, basınca kapatıyor. STOP boşta kapalı ama basınca açmıyor; kontak bloğu yapışmış. Değişmeden makineyi vermiyorum.' },
+
+7: { grup:'Pano ve priz', baslik:'Otomat sağlam mı: enerjisiz ve enerjili kontrol', alet:'Multimetre · Ω, sonra V~', sure:6, ders:[18,2],
+  ne:'Kol yukarıda ama linyede enerji yok. Otomat içeriden mi bozuk, yoksa sorun başka yerde mi?',
+  guvenlik:['Ω ölçümü için otomatın girişindeki enerjiyi de kes: ana şalteri indir, kilitle, ölç.','Enerjili ölçümde yalnız V~ kademesi, parmak korumalı problar, tek el kuralı.'],
+  adimlar:[
+   {b:'Enerjisiz: kol I konumunda', s:{ust:'Giriş – çıkış arası', ust2:'enerji kesik · kol yukarıda', kademe:'Ω', ekran:'0,1 Ω', cihaz:'otomat', k:'giriş', s:'çıkış', o:{kol:'I'}, alt:'Sıfıra yakın: kontak kapalı, otomat geçiriyor', ton:'ok'},
+    m:'Kol yukarıdayken (I) üst ve alt uç arasında <b>sıfıra yakın</b> okumalısın. Kol yukarıda olduğu halde OL görüyorsan otomatın iç kontağı bozulmuştur; dışarıdan sağlam görünür ama geçirmez.'},
+   {b:'Enerjisiz: kol O konumunda', s:{ust:'Kol aşağıdayken', ust2:'kontak açık olmalı', kademe:'Ω', ekran:'OL', cihaz:'otomat', k:'giriş', s:'çıkış', o:{kol:'O'}, alt:'OL = doğru: kapatınca gerçekten kesiyor', ton:'ok'},
+    m:'Kolu indir (O). <b>OL</b> okumalısın. Kol aşağıdayken sıfır görüyorsan kontak yapışmıştır: otomat kesmiyor demektir, çok tehlikelidir. "Otomatı indirdim, hat ölü" güveni burada biter; bu yüzden her işten önce gerilim yokluğu ölçülür.'},
+   {b:'Enerjili: girişte gerilim var mı?', s:{ust:'Giriş ucu – nötr barası', ust2:'enerjili ölçüm · kademe V~', kademe:'V~', ekran:'230 V', cihaz:'otomat', k:'giriş', s:'N', o:{kol:'I',n:1,enerji:1}, alt:'Girişte 230 V: otomata enerji geliyor', ton:'ok'},
+    m:'Enerjiyi ver. Kırmızı probu otomatın üst ucuna, siyahı nötr barasına koy. 230 V görmelisin. Burada gerilim yoksa sorun otomatta değil, daha yukarıdadır: kaçak akım rölesi, ana şalter ya da bara bağlantısı.'},
+   {b:'Enerjili: çıkışta gerilim var mı?', s:{ust:'Çıkış ucu – nötr barası', ust2:'kol yukarıda', kademe:'V~', ekran:'0 V', cihaz:'otomat', k:'çıkış', s:'N', o:{kol:'I',n:1,enerji:1}, alt:'Girişte var, çıkışta yok: otomat bozuk', ton:'kotu'},
+    m:'Şimdi kırmızı probu alt uca al. Kol yukarıda, girişte 230 V var ama çıkışta <b>0 V</b> okuyorsan otomat içeriden bozuktur, değişir. Çıkışta da 230 V varsa otomat sağlam; arıza linyenin devamındadır: buat, klemens, priz.'}
+  ],
+  tablo:[['Giriş 230 V, çıkış 230 V','Otomat sağlam','Arızayı linyede ara'],['Giriş 230 V, çıkış 0 V (kol I)','Otomat içeriden bozuk','Aynı tip ve değerde otomatla değiştir'],['Girişte gerilim yok','Sorun otomattan önce','Kaçak akım rölesi, ana şalter, bara'],['Kol O\'da geçiriyor','Kontak yapışmış','Hemen değiştir']],
+  hata:['<b>Bozuk otomatın yerine büyüğünü takmak.</b> Otomat kabloya göre seçilir; aynı değerde olanı takılır (Ders 17).','<b>Nötr yerine rastgele bir yere prob koymak.</b> Gerilimi doğru referansa göre ölç: nötr barası.'],
+  usta:'Girişte 230 volt var, kol yukarıda ama çıkışta gerilim yok. Otomat içeriden açmış; aynı tip C16 ile değiştiriyorum.' },
+
+8: { grup:'Pano ve priz', baslik:'Prizde faz, nötr ve toprak kontrolü', alet:'Multimetre · V~', sure:6, ders:[13,21,15],
+  ne:'Priz çalışmıyor, cihaz çarpıyor ya da yeni çekilen linyeyi teslim etmeden önce kontrol ediyorsun.',
+  guvenlik:['Bu ölçüm <b>enerjili</b> yapılır. Kademe <b>V~</b>, kırmızı uç VΩ soketinde olsun; uç amper soketinde kalırsa prizde kısa devre yaparsın (Ders 13).','Probların yalnız ucu açık olsun; iki probu tek elde tutma.','Ölçmeden önce aleti bildiğin, çalışan bir prizde dene.'],
+  adimlar:[
+   {b:'Faz – nötr', s:{ust:'İki delik arası', ust2:'cihazın gördüğü gerilim', kademe:'V~', ekran:'229 V', cihaz:'priz', k:'L', s:'N', o:{}, alt:'230 V civarı: faz ve nötr geliyor', ton:'ok'},
+    m:'Probları iki deliğe sok. <b>230 V civarı</b> okumalısın; yüzde 10 aşağısı ve yukarısı olağandır. Hangi deliğin faz olduğu prizden belli olmaz; onu sonraki adım söyler.'},
+   {b:'Faz – toprak', s:{ust:'Faz deliği – toprak klipsi', ust2:'toprak bağlı mı?', kademe:'V~', ekran:'229 V', cihaz:'priz', k:'L', s:'PE', o:{}, alt:'Yine 230 V: toprak iletkeni bağlı', ton:'ok'},
+    m:'Bir probu toprak klipsine, öbürünü sırayla iki deliğe değdir. 230 V okuduğun delik <b>fazdır</b>. Hiçbir delikle toprak arasında gerilim okuyamıyorsan, ama faz–nötr 230 V ise <b>toprak bağlı değildir</b>.'},
+   {b:'Nötr – toprak', s:{ust:'Nötr deliği – toprak klipsi', ust2:'sıfıra yakın olmalı', kademe:'V~', ekran:'0,8 V', cihaz:'priz', k:'N', s:'PE', o:{}, alt:'Birkaç volt olağan; yüksekse nötrde sorun var', ton:'ok'},
+    m:'Nötr ile toprak arasında <b>sıfıra yakın</b> okumalısın; yük altında birkaç volt olağandır. Onlarca volt görüyorsan nötr gevşek ya da kopuktur: cihazları tehlikeye atan bir arızadır, panoya kadar izlenir (Ders 39).'},
+   {b:'Toprak yoksa ne görürsün', s:{ust:'Faz – toprak arası', ust2:'faz–nötr 230 V iken', kademe:'V~', ekran:'0 V', cihaz:'priz', k:'L', s:'PE', o:{}, alt:'Faz var, toprağa karşı 0 V: toprak kopuk', ton:'kotu'},
+    m:'Faz–nötr 230 V, ama faz–toprak <b>0 V</b> ya da oynak, anlamsız bir değer: toprak iletkeni bu prize gelmiyor ya da yolda kopuk. Priz çalışır ama korumasızdır. <b>Önemli:</b> multimetrenin 230 V göstermesi toprağın "var" olduğunu söyler, "yeterli" olduğunu değil. Yeterlilik ölçümü ayrı bir alet ister (Ders 15).'}
+  ],
+  tablo:[['L–N 230, L–PE 230, N–PE ≈0','Priz doğru bağlı','Teslimde ayrıca toprak ve RCD testi (Ders 15)'],['L–N 230, L–PE 0','Toprak yok ya da kopuk','PE iletkenini buatlardan panoya kadar izle'],['L–N 0, L–PE 230','Nötr kopuk','Nötr bağlantılarını kontrol et'],['L–N 0, L–PE 0','Faz gelmiyor','Otomatı ve buatları kontrol et (Ö7)'],['N–PE onlarca volt','Nötr gevşek ya da kopuk','Enerjiyi kes, nötrü panoya kadar izle']],
+  hata:['<b>Kontrol kalemiyle yetinmek.</b> Kalem yalnız fazı gösterir; nötrü ve toprağı göstermez, yanılır da.','<b>230 V gördüm, toprak iyi demek.</b> Multimetre toprağın direncini ölçmez.','<b>Kademe DC\'de kalmış.</b> Priz enerjiliyken 0 V okursun; hattı ölü sanırsın.'],
+  usta:'Faz–nötr 229, faz–toprak 229, nötr–toprak 1 voltun altında. Bağlantı doğru; teslimden önce döngü empedansı ve kaçak akım testi de yapılacak.' },
+
+9: { grup:'Pano ve priz', baslik:'Üç fazlı panoda gerilim kontrolü', alet:'Multimetre · V~', sure:6, ders:[7,39,12],
+  ne:'Motor dönmüyor ya da homurdanıyor, lambalar bir yerde sönük bir yerde parlak; ya da panoya ilk enerjiyi verdin. Üç faz tam mı, nötr yerinde mi, bunu söyler.',
+  guvenlik:['Bu ölçüm <b>enerjili</b> yapılır ve pano girişinde kısa devre akımı yüksektir: CAT III/IV alet, sigortalı problar, eldiven, gözlük.','Probu baralar arasında kaydırma; önce birini sabitle, sonra öbürünü değdir.'],
+  adimlar:[
+   {b:'Fazlar arası: L1 – L2', s:{ust:'İki faz arası', ust2:'üç çift de ölçülür', kademe:'V~', ekran:'400 V', cihaz:'bara', k:'L1', s:'L2', o:{}, alt:'400 V civarı: iki faz da geliyor', ton:'ok'},
+    m:'L1–L2, L2–L3 ve L1–L3 arasını ölç. Üçünde de <b>400 V civarı</b> okumalısın. İki faz arası 460 değil 400 çıkar, çünkü fazlar aynı anda tepeye ulaşmaz (Ders 7).'},
+   {b:'Faz – nötr', s:{ust:'Her faz ile nötr arası', ust2:'üçü birbirine yakın olmalı', kademe:'V~', ekran:'231 V', cihaz:'bara', k:'L1', s:'N', o:{}, alt:'230 V civarı ve üçü eşit: nötr yerinde', ton:'ok'},
+    m:'L1–N, L2–N ve L3–N arasını ölç. Üçünde de <b>230 V civarı</b> okumalısın. Biri 180, öbürü 260 gibi dağılmışsa nötr gevşek ya da kopuktur: <b>enerjiyi hemen kes</b>, yoksa az yüklü fazdaki cihazlar yanar (Ders 39).'},
+   {b:'Bir faz eksik', s:{ust:'L2 gelmiyor', ust2:'L1–L3 sağlam, L2\'li ölçümler bozuk', kademe:'V~', ekran:'0 V', cihaz:'bara', k:'L2', s:'N', o:{yok:'L2'}, alt:'L2–N sıfır: faz kaybı, motorlara yol verme', ton:'kotu'},
+    m:'Bir faz ile nötr arasında sıfır ya da çok düşük, oynak bir değer görüyorsan o faz gelmiyordur. Sağlam iki faz arası hâlâ 400 V okunur; eksik fazın karıştığı ölçümler bozulur. Üç fazlı motorlara <b>yol verme</b>. Eksik fazı yukarı doğru izle: sigorta, şalter, bara bağlantısı, sayaç.'},
+   {b:'Nötr – toprak', s:{ust:'Nötr barası – PE barası', ust2:'sıfıra yakın olmalı', kademe:'V~', ekran:'1,2 V', cihaz:'bara', k:'N', s:'PE', o:{}, alt:'Birkaç volt olağan', ton:'ok'},
+    m:'Nötr ile PE arasında <b>sıfıra yakın</b> okumalısın. Yük altında birkaç volt olağandır. Yüksek değer nötr iletkeninde bir sorun olduğunu söyler; faz–nötr ölçümlerindeki dengesizlikle birlikte değerlendir.'}
+  ],
+  tablo:[['Fazlar arası 400, faz–nötr 230, üçü eşit','Besleme tam','—'],['Bir faz–nötr sıfır ya da oynak','Faz kaybı','Motorlara yol verme; eksik fazı yukarı izle'],['Faz–nötr değerleri dağınık (180 / 260)','Nötr gevşek ya da kopuk','Enerjiyi hemen kes, nötr bağlantılarını sık'],['Üçü de düşük (ör. 205)','Hat uzun ya da yük fazla','Gerilim düşümüne bak (Ders 5)']],
+  hata:['<b>Yalnız faz–nötr ölçüp yetinmek.</b> Fazlar arasını da ölç; iki faz aynı fazdan gelmiş olabilir, o zaman aralarında 0 V okursun.','<b>Tek eliyle iki probu baralar arasında gezdirmek.</b> Prob kayarsa fazlar arası kısa devre olur.'],
+  usta:'Fazlar arası üçü de 400, faz–nötr 230–231–229. Besleme tam ve dengeli; arıza panoda değil, motor tarafında.' },
+
+10: { grup:'Kablo ve kondansatör', baslik:'Kabloda kopukluk ve kısa devre aramak', alet:'Multimetre · Ω ya da süreklilik', sure:7, ders:[2,14,16],
+  ne:'Çekilen kabloyu bağlamadan önce kontrol ediyorsun; ya da bir linyede enerji gitmiyor, otomat atıyor ve kablodan şüpheleniyorsun.',
+  guvenlik:['Kablonun <b>iki ucunu da</b> sök: bağlı kalan cihaz ya da otomat ölçümü yanıltır.','Enerji kesik ve kilitli olsun; uzak uçta çalışan arkadaşına haber ver.'],
+  adimlar:[
+   {b:'Kopukluk: uzak uçta köprü yap', s:{ust:'Uzak uçta L ile N birbirine bağlı', ust2:'yakın uçta L – N ölçülür', kademe:'Ω', ekran:'1,4 Ω', cihaz:'kablo', k:'L', s:'N', o:{uzak:'L-N'}, alt:'Küçük bir değer: iki damar da baştan sona sağlam', ton:'ok'},
+    m:'Uzak uçta iki damarı birbirine bağla. Yakın uçta aynı iki damarı ölç. Akım bir damardan gidip öbüründen döner; <b>küçük bir direnç</b> okursan iki damar da sağlamdır. Aynı şeyi öbür damar çiftleriyle tekrarla. Tek başına gidip gelmeden iki ucu kontrol etmenin yolu budur.'},
+   {b:'Bir damar kopuksa', s:{ust:'Aynı ölçüm, bu kez OL', ust2:'uzak uçta L–N köprülü', kademe:'Ω', ekran:'OL', cihaz:'kablo', k:'L', s:'N', o:{uzak:'L-N',kopuk:'L'}, alt:'OL: damarlardan biri yolda kopuk', ton:'kotu'},
+    m:'Köprü takılı olduğu halde <b>OL</b> görüyorsan iki damardan biri kopuktur. Hangisi olduğunu bulmak için köprüyü değiştir: N ile PE\'yi köprüle ve ölç. O da OL ise ortak damar N\'dir; sağlamsa kopuk olan L\'dir.'},
+   {b:'Kısa devre: uzak uç açık', s:{ust:'Damarlar birbirine değiyor mu?', ust2:'uzak uçta hiçbir şey bağlı değil', kademe:'Ω', ekran:'OL', cihaz:'kablo', k:'L', s:'N', o:{}, alt:'OL = doğru: damarlar birbirinden ayrı', ton:'ok'},
+    m:'Uzak uçtaki köprüyü çıkar, uçları birbirine değmeyecek şekilde aç. Yakın uçta L–N, L–PE ve N–PE arasını ölç. Üçünde de <b>OL</b> okumalısın.'},
+   {b:'Ezilmiş kablo', s:{ust:'Uzak uç açıkken direnç okunuyor', ust2:'damarlar yolda birbirine değiyor', kademe:'Ω', ekran:'0,6 Ω', cihaz:'kablo', k:'L', s:'N', o:{ezik:'L-N'}, alt:'Sıfıra yakın: kısa devre, bu kabloya enerji verilmez', ton:'kotu'},
+    m:'Uzak uç açıkken <b>sıfıra yakın</b> bir değer görüyorsan iki damar yolda birbirine değiyor: çivi, vida, ezilme ya da yanmış buat. Bu kabloya enerji verilmez. <b>Dikkat:</b> multimetrede OL görmek kabloyu tam aklamaz; zedelenmiş ama henüz değmeyen yalıtımı yalnız megger bulur (Ders 14).'}
+  ],
+  tablo:[['Köprülüyken küçük değer','Damarlar sağlam','Kısa devre kontrolüne geç'],['Köprülüyken OL','Bir damar kopuk','Köprüyü değiştirerek hangisi olduğunu bul'],['Uç açıkken OL','Damarlar ayrı','Megger ile doğrula, sonra bağla'],['Uç açıkken sıfıra yakın','Kısa devre','Enerji verme; hasarlı yeri bul']],
+  hata:['<b>Uzak ucu sökmeden ölçmek.</b> Bağlı cihazın direncini okursun, kısa devre sanırsın.','<b>OL gördüm, kablo sağlam demek.</b> Multimetre yalıtımı zorlamaz; teslimden önce megger ölçülür.'],
+  usta:'Uzak uçta köprüleyip üç damarı da ölçtüm, süreklilik tam. Uçlar açıkken damarlar arası açık devre. Megger ile de ölçüp bağlayacağım.' },
+
+11: { grup:'Kablo ve kondansatör', baslik:'Kondansatör ölçmek', alet:'Multimetre · kapasite (µF) kademesi', sure:7, ders:[9,38],
+  ne:'Tek fazlı motor kalkamıyor, homurdanıyor; ya da kompanzasyon kademesi görevini yapmıyor. Kondansatör değerini kaybetmiş mi, bunu söyler.',
+  guvenlik:['<b>Kondansatör enerji kesildikten sonra da öldürebilir.</b> Kes, kilitle, birkaç dakika bekle.','Uçlarını bir <b>dirençle</b> boşalt; tornavidayla kısa devre etme, ark yapar ve kondansatöre zarar verir.','Ölçmeden önce V kademesinde uçlar arasında gerilim kalmadığını gör.','Şişmiş ya da sızdıran kondansatör ölçülmez, doğrudan değiştirilir.'],
+  adimlar:[
+   {b:'Önce boşalt, sonra gerilim yokluğunu ölç', s:{ust:'İki uç arasında gerilim kalmamalı', ust2:'boşalttıktan sonra · kademe V', kademe:'V', ekran:'0 V', cihaz:'kondansator', k:'1', s:'2', o:{bosalt:1}, alt:'0 V görmeden kondansatöre dokunma', ton:'uyari'},
+    m:'Enerjiyi kes, bekle, iki ucu bir dirençle birkaç saniye birleştir. Sonra multimetreyi V kademesine al ve iki uç arasını ölç: <b>0 V</b> görmelisin. Bu adım atlanmaz; dolu kondansatör hem seni çarpar hem multimetrenin kapasite kademesini yakar.'},
+   {b:'Değeri ölç', s:{ust:'Etiketteki değerle karşılaştır', ust2:'bir ucu devreden sökülü', kademe:'µF', ekran:'39,2 µF', cihaz:'kondansator', k:'1', s:'2', o:{}, alt:'Etiket 40 µF ±%5: değer aralığın içinde', ton:'ok'},
+    m:'Kondansatörün en az bir ucunu devreden sök. Kademeyi kapasiteye (µF) al, probları iki uca koy, değerin oturmasını bekle. Etikette <b>40 µF ±%5</b> yazıyorsa kabul aralığı 38–42 µF\'tır. 39,2 µF sağlamdır.'},
+   {b:'Değer düşmüş', s:{ust:'Etiketin altında', ust2:'etiket: 40 µF ±%5', kademe:'µF', ekran:'27,5 µF', cihaz:'kondansator', k:'1', s:'2', o:{}, alt:'Aralığın altında: değerini kaybetmiş, değiştir', ton:'kotu'},
+    m:'Değer toleransın altına düşmüşse kondansatör yaşlanmıştır. Tek fazlı motorda sonuç: motor zor kalkar, ısınır. Kompanzasyonda sonuç: kademe eksik reaktif güç verir, ceza kapanmaz. <b>Aynı µF ve aynı ya da daha yüksek gerilim değerinde</b> yenisiyle değiştir.'},
+   {b:'Şişmiş kondansatör', s:{ust:'Gövde şişmiş ya da sızdırıyor', ust2:'ölçmeye gerek yok', kademe:'µF', ekran:'—', cihaz:'kondansator', o:{sis:1}, alt:'Ölçme, doğrudan değiştir; sebebini de ara', ton:'kotu'},
+    m:'Gövdesi şişmiş, çatlamış ya da yağ sızdıran kondansatör <b>ölçülmeden değiştirilir</b>. Kompanzasyon panosunda birden fazla kondansatör şişiyorsa sebep çoğu zaman harmonik ve ısıdır; yenisini takmak tek başına çözmez (Ders 38).'}
+  ],
+  tablo:[['Etiket toleransı içinde','Kondansatör sağlam','Arızayı başka yerde ara'],['Toleransın altında','Değerini kaybetmiş','Aynı değerde yenisiyle değiştir'],['OL ya da 0','İçeriden açık ya da kısa devre','Değiştir'],['Şişmiş, sızdırıyor','Hasarlı','Ölçmeden değiştir; ısı ve harmoniğe bak']],
+  hata:['<b>Boşaltmadan ölçmek.</b> Hem tehlikeli hem aleti bozar.','<b>Devreden sökmeden ölçmek.</b> Motor sargısı ya da öbür kademeler değeri bozar.','<b>Kompanzasyon kondansatörünü yalnız multimetreyle değerlendirmek.</b> Üç fazlı kademede pensle akıma da bak: 400 V\'ta 10 kVAr yaklaşık 14 A çeker (Ders 38).'],
+  usta:'Boşaltıp ölçtüm: etiket 40 mikrofarad, okunan 27. Değerini kaybetmiş; motorun zor kalkması bundan. Aynı değerde yenisini takıyorum.' }
+};

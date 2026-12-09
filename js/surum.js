@@ -1,1 +1,1 @@
-const ELK_SURUM='6542d24a7f';
+const ELK_SURUM='9ea32578a7';

@@ -369,8 +369,8 @@ function kalemCizKaydet(i){
 /* ---------- Not Defterim ---------- */
 function renderNotDefteri(){
   const sayfalar=Object.keys(DB.vurgu).filter(k=>(DB.vurgu[k]||[]).length).concat(Object.keys(DB.cizim).filter(k=>Object.keys(DB.cizim[k]||{}).length && !DB.vurgu[k]));
-  const ad=k=> k[0]==='d' ? (ELK_DERS[+k.slice(1)]?'Ders '+k.slice(1)+' — '+ELK_DERS[+k.slice(1)].baslik:k) : (modById(+k.slice(1))?'Modül '+k.slice(1)+' — '+modById(+k.slice(1)).t:k);
-  const git=k=> k[0]==='d' ? `go('ders',${+k.slice(1)})` : `go('module',${+k.slice(1)})`;
+  const ad=k=> k[0]==='o' ? ((typeof ELK_OLCUM!=='undefined'&&ELK_OLCUM[+k.slice(1)])?'Ölçüm '+k.slice(1)+' — '+ELK_OLCUM[+k.slice(1)].baslik:k) : k[0]==='d' ? (ELK_DERS[+k.slice(1)]?'Ders '+k.slice(1)+' — '+ELK_DERS[+k.slice(1)].baslik:k) : (modById(+k.slice(1))?'Modül '+k.slice(1)+' — '+modById(+k.slice(1)).t:k);
+  const git=k=> k[0]==='o' ? `go('olcum',${+k.slice(1)})` : k[0]==='d' ? `go('ders',${+k.slice(1)})` : `go('module',${+k.slice(1)})`;
   let h=`<div class="panel"><h2 class="h2">Not defterim</h2><p class="muted">Vurguladığın satırlar, notların ve şema çizimlerin. Ders veya kütüphane sayfasında sağ alttaki kalem ikonuna bas: Vurgula, Not, Çiz, Silgi. Yazdırılabilir.</p>
     ${sayfalar.length?'':'<p class="muted">Henüz not yok.</p>'}
     ${sayfalar.sort((a,b)=>a[0]===b[0]?+a.slice(1)-+b.slice(1):a[0]<b[0]?-1:1).map(k=>`<div class="panel2"><div class="row sb"><b><a class="lnk" onclick="${git(k)}">${esc(ad(k))}</a></b><span class="muted small">${(DB.vurgu[k]||[]).length} vurgu · ${Object.keys(DB.cizim[k]||{}).length} çizim</span></div>
